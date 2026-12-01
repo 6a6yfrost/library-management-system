@@ -31,3 +31,6 @@ Thumbs.db
 coverage/
 .nyc_output/
 .cache/
+
+.env
+.env.local

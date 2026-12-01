@@ -1,50 +1,43 @@
-import { useEffect, useState } from 'react';
-import SearchBar from '../components/SearchBar';
-import BookGrid from '../components/BookGrid';
-import { API_URL } from '../api';
+import { useEffect, useMemo, useState } from "react";
+import SearchBar from "../components/SearchBar";
+import BookGrid from "../components/BookGrid";
+import { fetchBooks } from "../api"; // ← change if your api.js exports a different name
 
-export default function HomePage() {
-  const [search, setSearch] = useState('');
-  const [genreId, setGenreId] = useState('');
-  const [sort, setSort] = useState('');
-  const [genres, setGenres] = useState([]);
+export default function Homepage() {
+  const [books, setBooks] = useState([]);
+  const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch(`${API_URL}/genres`)
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setGenres(Array.isArray(data) ? data : data.genres ?? []))
-      .catch(() => setGenres([]));
+    setLoading(true);
+    fetchBooks()
+      .then(setBooks)
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, []);
 
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return books;
+    return books.filter(
+      (b) =>
+        b.title?.toLowerCase().includes(q) ||
+        b.author?.toLowerCase().includes(q)
+    );
+  }, [books, query]);
+
+  if (loading) return <p className="loading">Loading books…</p>;
+  if (error) return <p className="error">Error: {error}</p>;
+
   return (
-    <div className="home-page">
-      <div className="filters">
-        <SearchBar onSearch={setSearch} />
-        <select
-          className="genre-filter"
-          value={genreId}
-          onChange={(e) => setGenreId(e.target.value)}
-          aria-label="Filter by genre"
-        >
-          <option value="">All Genres</option>
-          {genres.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
-            </option>
-          ))}
-        </select>
-        <select
-          className="sort-control"
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-          aria-label="Sort books"
-        >
-          <option value="">Default order</option>
-          <option value="title">Sort by title</option>
-          <option value="author">Sort by author</option>
-        </select>
-      </div>
-      <BookGrid genreId={genreId} search={search} sort={sort} />
-    </div>
+    <main>
+      <SearchBar value={query} onChange={setQuery} />
+      {filtered.length === 0 ? (
+        <p className="empty">No books match “{query}”.</p>
+      ) : (
+        <BookGrid books={filtered} />
+      )}
+    </main>
   );
 }

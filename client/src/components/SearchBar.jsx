@@ -1,23 +1,13 @@
-import { useEffect, useState } from 'react';
-
-export default function SearchBar({ onSearch }) {
-  const [value, setValue] = useState('');
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      onSearch(value.trim());
-    }, 350);
-    return () => clearTimeout(timer);
-  }, [value, onSearch]);
-
+export default function SearchBar({ value = "", onChange = () => {} }) {
   return (
-    <input
-      type="search"
-      className="search-bar"
-      placeholder="Search by title or author..."
-      value={value}
-      onChange={(e) => setValue(e.target.value)}
-      aria-label="Search books"
-    />
+    <div className="search-bar">
+      <input
+        type="search"
+        placeholder="Search by title or author…"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label="Search books"
+      />
+    </div>
   );
 }

@@ -1,20 +1,24 @@
-import { Link } from 'react-router-dom';
-import BookCover from './BookCover';
+import { Link } from "react-router-dom";
+import BookCover from "./BookCover";
+import { useReadingList } from "../context/ReadingListContext";
 
 export default function BookCard({ book }) {
-  const { id, title, author, genre } = book;
-  const genreName = typeof genre === 'string' ? genre : genre?.name;
+  const { items, addBook, removeBook } = useReadingList();
+  const inList = items.some((b) => b.id === book.id);
+
+  const toggle = (e) => {
+    e.preventDefault(); // don't navigate when clicking the button
+    inList ? removeBook(book.id) : addBook(book);
+  };
 
   return (
-    <Link to={`/books/${id}`} className="book-card">
-      <div className="book-cover">
-        <BookCover book={book} />
-      </div>
-      <div className="book-info">
-        <h3 className="book-title">{title}</h3>
-        <p className="book-author">{author}</p>
-        {genreName && <span className="book-genre">{genreName}</span>}
-      </div>
+    <Link to={`/books/${book.id}`} className="book-card">
+      <BookCover book={book} />
+      <h3>{book.title}</h3>
+      <p>{book.author}</p>
+      <button onClick={toggle} className={inList ? "in-list" : ""}>
+        {inList ? "✓ In Reading List" : "+ Add to Reading List"}
+      </button>
     </Link>
   );
 }

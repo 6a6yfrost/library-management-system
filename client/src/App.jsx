@@ -1,19 +1,33 @@
-import { Routes, Route } from 'react-router-dom';
-import HomePage from './pages/HomePage';
-import BookDetail from './pages/BookDetail';
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { ReadingListProvider } from "./context/ReadingListContext";
+import Navbar from "./components/Navbar";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Homepage from "./pages/Homepage";
+import BookDetail from "./pages/BookDetail";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import SpaceBookingPage from "./pages/SpaceBookingPage";
 
 export default function App() {
   return (
-    <div className="app">
-      <header className="app-header">
-        <h1>📚 Library Catalog</h1>
-      </header>
-      <main className="app-main">
+    <ReadingListProvider>
+      <BrowserRouter>
+        <Navbar />
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<Homepage />} />
           <Route path="/books/:id" element={<BookDetail />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route
+            path="/space-booking"
+            element={
+              <ProtectedRoute>
+                <SpaceBookingPage />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
-      </main>
-    </div>
+      </BrowserRouter>
+    </ReadingListProvider>
   );
 }
