@@ -3,6 +3,19 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
+  for (const [name, capacity] of [
+    ["Silent Study Room", 1],
+    ["Group Study Room", 8],
+    ["Computer Lab", 20],
+    ["Meeting Room", 12],
+  ] as const) {
+    await prisma.space.upsert({
+      where: { name },
+      update: { capacity },
+      create: { name, capacity },
+    });
+  }
+
   const fiction = await prisma.genre.upsert({
     where: { name: 'Fiction' },
     update: {},
@@ -120,6 +133,13 @@ async function main() {
       await prisma.book.create({ data: book });
     }
   }
+
+  await prisma.genre.deleteMany({
+    where: {
+      name: 'Uncategorized',
+      books: { none: {} },
+    },
+  });
 
   console.log('Database seeded successfully.');
 }

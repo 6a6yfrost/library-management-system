@@ -1,5 +1,4 @@
-import { Role } from '@prisma/client';
-import { IsEmail, IsString, MinLength, IsOptional, IsEnum } from 'class-validator';
+import { IsEmail, IsIn, IsString, MinLength, IsOptional } from 'class-validator';
 
 export class RegisterDto {
   @IsEmail()
@@ -14,6 +13,6 @@ export class RegisterDto {
   password: string;
 
   @IsOptional()
-  @IsEnum(Role)
-  role?: Role;
+  @IsIn(['PATRON', 'LIBRARIAN'])
+  role?: 'PATRON' | 'LIBRARIAN';
 }

@@ -20,7 +20,7 @@ router.post("/register", async (req, res) => {
   users.push(user);
 
   const token = jwt.sign({ sub: user.id, email }, JWT_SECRET, { expiresIn: "7d" });
-  res.status(201).json({ token, user: { id: user.id, name, email } });
+  res.status(201).json({ access_token: token, user: { id: user.id, name, email } });
 });
 
 router.post("/login", async (req, res) => {
@@ -33,7 +33,7 @@ router.post("/login", async (req, res) => {
 
   const token = jwt.sign({ sub: user.id, email }, JWT_SECRET, { expiresIn: "7d" });
   // Return readingList so the client can merge the guest list (stretch task)
-  res.json({ token, user: { id: user.id, name: user.name, email }, readingList: user.readingList });
+  res.json({ access_token: token, user: { id: user.id, name: user.name, email }, readingList: user.readingList });
 });
 
 // Stretch: persist the merged list back to the account

@@ -6,7 +6,8 @@ const bookings = [];
 let nextId = 1;
 
 router.post("/", requireAuth, (req, res) => {
-  const { space, date, startTime, endTime } = req.body;
+  const space = req.body.space ?? req.body.spaceId;
+  const { date, startTime, endTime } = req.body;
   if (!space || !date || !startTime || !endTime)
     return res.status(400).json({ error: "Missing fields" });
   if (startTime >= endTime)

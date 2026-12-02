@@ -20,6 +20,7 @@ export default function Navbar() {
     <nav className="navbar">
       <Link to="/">📚 Library</Link>
       <Link to="/space-booking">Book a Space</Link>
+      <Link to="/manage-catalog">Manage Catalog</Link>
       <Link to="/reading-list">
         Reading List <span className="badge">{count}</span>
       </Link>

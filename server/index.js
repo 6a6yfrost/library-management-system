@@ -1,14 +1,14 @@
 import express from "express";
 import cors from "cors";
 import authRoutes from "./routes/auth.js";
-import bookingRoutes from "./routes/bookings.js";
-import borrowRoutes from "./routes/borrowRequests.js";
+import bookingRoutes from "./routes/booking.js";
+import borrowRoutes from "./routes/borrowrequest.js";
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.use("/auth", authRoutes);
+app.use("/api/auth", authRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/borrow-requests", borrowRoutes);
 

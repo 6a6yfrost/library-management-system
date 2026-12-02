@@ -1,10 +1,10 @@
 import { useState } from "react";
 
 const SPACES = [
-  { id: "silent", label: "Silent Study Room" },
-  { id: "group", label: "Group Study Room" },
-  { id: "computer", label: "Computer Lab" },
-  { id: "meeting", label: "Meeting Room" },
+  { id: 1, label: "Silent Study Room" },
+  { id: 2, label: "Group Study Room" },
+  { id: 3, label: "Computer Lab" },
+  { id: 4, label: "Meeting Room" },
 ];
 
 export default function SpaceBookingPage() {
@@ -30,9 +30,17 @@ export default function SpaceBookingPage() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          spaceId: Number(form.space),
+          date: new Date(`${form.date}T00:00:00`).toISOString(),
+          startTime: new Date(`${form.date}T${form.startTime}:00`).toISOString(),
+          endTime: new Date(`${form.date}T${form.endTime}:00`).toISOString(),
+        }),
       });
-      if (!res.ok) throw new Error("Booking failed");
+      if (!res.ok) {
+        const payload = await res.json().catch(() => ({}));
+        throw new Error(payload.message || "Booking failed");
+      }
       setStatus("Booking confirmed ✅");
       setForm({ space: "", date: "", startTime: "", endTime: "" });
     } catch (err) {

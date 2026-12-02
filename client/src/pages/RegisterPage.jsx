@@ -1,8 +1,14 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { API_URL } from "../api";
 
 export default function RegisterPage() {
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    role: "PATRON",
+  });
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
@@ -13,14 +19,15 @@ export default function RegisterPage() {
     e.preventDefault();
     setError("");
     try {
-      const res = await fetch("/auth/register", {
+      const res = await fetch(`${API_URL}/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
       if (!res.ok) throw new Error("Registration failed");
       const data = await res.json();
-      if (data.token) localStorage.setItem("token", data.token);
+      if (data.access_token) localStorage.setItem("token", data.access_token);
+      if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
       navigate("/login");
     } catch (err) {
       setError(err.message);
@@ -37,6 +44,13 @@ export default function RegisterPage() {
           value={form.email} onChange={handleChange} required />
         <input name="password" type="password" placeholder="Password"
           value={form.password} onChange={handleChange} required />
+        <label>
+          Account type
+          <select name="role" value={form.role} onChange={handleChange}>
+            <option value="PATRON">Library user</option>
+            <option value="LIBRARIAN">Librarian</option>
+          </select>
+        </label>
         {error && <p className="error">{error}</p>}
         <button>Register</button>
       </form>
